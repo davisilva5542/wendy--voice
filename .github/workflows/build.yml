@@ -1,0 +1,40 @@
+name: Construir Wendy Voice
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'WendyVoice-projeto.zip'
+      - '.github/workflows/build.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Baixar projeto
+        uses: actions/checkout@v4
+
+      - name: Preparar Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Preparar Gradle
+        uses: gradle/gradle-build-action@v3
+        with:
+          gradle-version: '8.9'
+
+      - name: Extrair projeto
+        run: unzip WendyVoice-projeto.zip -d extraido
+
+      - name: Compilar APK
+        working-directory: extraido/wendy_voice_project
+        run: gradle assembleDebug
+
+      - name: Disponibilizar APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Wendy-Voice-APK
+          path: extraido/wendy_voice_project/app/build/outputs/apk/debug/app-debug.apk
